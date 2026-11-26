@@ -27,8 +27,8 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-library safety;
-use safety.axi4_pkg.all;
+library work;
+use work.axi4_pkg.all;
 
 -----------------------------------------------------------------------------
 -- AXI4 FULL Manager - bus manager bridge

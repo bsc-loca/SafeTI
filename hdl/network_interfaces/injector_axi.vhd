@@ -7,9 +7,9 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-library safety;
-use safety.injector_pkg.all;
-use safety.axi4_pkg.all;
+library work;
+use work.injector_pkg.all;
+use work.axi4_pkg.all;
 
 -----------------------------------------------------------------------------
 -- Top level entity of AXI4 Safe Traffic Injector for testbench.
@@ -95,16 +95,16 @@ architecture rtl of injector_axi is
   -----------------------------------------------------------------------------
 
   -- Exterior and Injector/AXI interface
-  signal csri             : safety.injector_pkg.csr_in;   -- SafeTI Program and Debug Input
-  signal csro             : safety.injector_pkg.csr_out;  -- SafeTI Program and Debug Output
-  signal axi4mi           : safety.axi4_pkg.axi4_miso;    -- AXI4 Manager Input
-  signal axi4mo           : safety.axi4_pkg.axi4_mosi;    -- AXI4 Manager Output
+  signal csri             : work.injector_pkg.csr_in;   -- SafeTI Program and Debug Input
+  signal csro             : work.injector_pkg.csr_out;  -- SafeTI Program and Debug Output
+  signal axi4mi           : work.axi4_pkg.axi4_miso;    -- AXI4 Manager Input
+  signal axi4mo           : work.axi4_pkg.axi4_mosi;    -- AXI4 Manager Output
 
   -- Injector and AXI interface
-  signal ib_out_injector  : safety.injector_pkg.ib_mosi;  -- Output from injector
-  signal ib_in_injector   : safety.injector_pkg.ib_miso;  -- Input to injector
-  signal ib_in_manager    : safety.axi4_pkg.ib_mosi;      -- Input to AXI4 Manager interface
-  signal ib_out_manager   : safety.axi4_pkg.ib_miso;      -- Output from AXI4 Manager interface
+  signal ib_out_injector  : work.injector_pkg.ib_mosi;  -- Output from injector
+  signal ib_in_injector   : work.injector_pkg.ib_miso;  -- Input to injector
+  signal ib_in_manager    : work.axi4_pkg.ib_mosi;      -- Input to AXI4 Manager interface
+  signal ib_out_manager   : work.axi4_pkg.ib_miso;      -- Output from AXI4 Manager interface
 
 begin
 

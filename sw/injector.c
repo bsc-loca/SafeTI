@@ -1,8 +1,7 @@
 /* INJECTOR C DRIVER */
 
-#include <stdio.h>
-#include <stdint.h>
 #include "injector.h"
+#include "printf.h"
 
 /* Public Functions */
 
@@ -11,7 +10,7 @@
  *  Description : Program a single descriptor on a SafeTI module.
  *                In addition, checks for values to be in-range.
  *  Parameters  :
- *    SEL         : Select SafeTI module allocated in the memory space.
+ *    SEL         : Select SafeTI module allocated in the APB memory space.
  *                  The base addresses are defined at injector.h.
  *    DESC_TYPE   : Descriptor type setting. Use label from injector.h.
  *    SIZE        : Descriptor "size" field. For DELAY descriptors, it sets
@@ -24,7 +23,7 @@
  *    COUNT       : Number of repetitions to execute the descriptor.
  *                  Value range between [0 - 63] repetitions.
  *    LAST        : Bit flag to indicate last descriptor in the traffic pattern.
- *    INT_EN      : Bit flag to enable interruption signal when the descriptor is
+ *    INT_EN      : Bit flag to enable APB interruption when the descriptor is
  *                  fully executed.
  *  Return      : Number of descriptor words used in the descriptor programming.
  */
@@ -50,9 +49,9 @@ unsigned int program_descriptor( unsigned int SEL, unsigned int DESC_TYPE, unsig
         if( (DESC_TYPE != INJ_OP_OBSERVER_HOLD) & (DESC_TYPE != INJ_OP_OBSERVER_ADDR) )
           return 0;
       if(SIZE > 524288)
-        printf("\n\nERROR SW SafeTI: Size too big, maximum is 524288.\n");
+        printf(L"ERROR SW SafeTI: Size too big, maximum is 524288.\n");
       if(COUNT > 63)
-        printf("\n\nERROR SW SafeTI: Descriptor repetition count too big, maximum is 63.\n");
+        printf(L"ERROR SW SafeTI: Descriptor repetition count too big, maximum is 63.\n");
       ctrl_word.type  = DESC_TYPE;
       ctrl_word.size  = SIZE;
       ctrl_word.count = COUNT;
@@ -60,7 +59,7 @@ unsigned int program_descriptor( unsigned int SEL, unsigned int DESC_TYPE, unsig
       ctrl_word.last  = LAST;
       break;
     default:;
-      printf("\n\nERROR SW SafeTI: Descriptor type not supported.\n");
+      printf(L"ERROR SW SafeTI: Descriptor type not supported.\n");
   }
   // Setup descriptor on SafeTI
   switch(DESC_TYPE) {
@@ -72,7 +71,7 @@ unsigned int program_descriptor( unsigned int SEL, unsigned int DESC_TYPE, unsig
     case INJ_OP_OBSERVER_ADDR:
       dword.ctrl = ctrl_word;
       setup_descriptor_control(&(dword.ctrl), SEL);         // Setup the control word
-      inj_write_reg(CSR_OFFSET_DESC_W_INPUT, dword.act_addr, SEL); // Setup the action address
+      inj_write_reg(APB_OFFSET_DESC_W_INPUT, dword.act_addr, SEL); // Setup the action address
       n_words = 2;
       break;
     case INJ_OP_DELAY:
@@ -83,7 +82,7 @@ unsigned int program_descriptor( unsigned int SEL, unsigned int DESC_TYPE, unsig
       n_words = 1;
       break;
     default:;
-      printf("\n\nERROR SW SafeTI: Descriptor type not supported.\n");
+      printf(L"ERROR SW SafeTI: Descriptor type not supported.\n");
   }
   return n_words;
 }
@@ -92,18 +91,18 @@ unsigned int program_descriptor( unsigned int SEL, unsigned int DESC_TYPE, unsig
  *  Function    : program_configuration
  *  Description : Program configuration on a SafeTI module.
  *  Parameters  :
- *    SEL         : Select SafeTI module allocated in the memory space.
+ *    SEL         : Select SafeTI module allocated in the APB memory space.
  *                  The base addresses are defined at injector.h.
  *    ENABLE      : Start SafeTI traffic injection execution.
  *    QUEUE_EN    : Bit flag to enable QUEUE mode, where SafeTI will repeat
  *                  programmed traffic pattern from the start when it ends.
- *    INT_PROG_COMPL  : Bit flag to enable CSR interruption when the traffic
+ *    INT_PROG_COMPL  : Bit flag to enable APB interruption when the traffic
  *                      pattern has been fully executed.
- *    INT_ERROR   : Bit flag to enable CSR interruption when the SafeTI
+ *    INT_ERROR   : Bit flag to enable APB interruption when the SafeTI
  *                  encounters an internal error (eg, wrong decode).
- *    INT_NET_ERROR   : Bit flag to enable CSR interruption when the SafeTI
+ *    INT_NET_ERROR   : Bit flag to enable APB interruption when the SafeTI
  *                      receives an error response from the network.
- *    FREEZE_INT  : Bit flag to stop SafeTI when there's an CSR interruption.
+ *    FREEZE_INT  : Bit flag to stop SafeTI when there's an APB interruption.
  *  Return      : None
  */
 void program_configuration( unsigned int SEL, unsigned int ENABLE, unsigned int HOLD, unsigned int QUEUE_EN, unsigned int INT_PROG_COMPL, unsigned int INT_ERROR, unsigned int INT_NET_ERROR, unsigned int FREEZE_INT ) {
@@ -125,33 +124,33 @@ void program_configuration( unsigned int SEL, unsigned int ENABLE, unsigned int 
  *  Function    : inj_reset
  *  Description : Stop and reset internal memory on a SafeTI module.
  *  Parameters  :
- *    SEL         : Select SafeTI module allocated in the memory space.
+ *    SEL         : Select SafeTI module allocated in the APB memory space.
  *                  The base addresses are defined at injector.h.
  *  Return      : None
  */
 void inj_reset(unsigned int sel) {
   //Configuration register (0x00) (Reset bit)
-  inj_write_reg(CSR_OFFSET_CONFIG, 0x00000004, sel);
+  inj_write_reg(APB_OFFSET_CONFIG, 0x00000004, sel);
 }
 
 /*
  *  Function    : inj_reset_counter
  *  Description : Reset internal counters on a SafeTI module.
  *  Parameters  :
- *    SEL         : Select SafeTI module allocated in the memory space.
+ *    SEL         : Select SafeTI module allocated in the APB memory space.
  *                  The base addresses are defined at injector.h.
  *  Return      : None
  */
 void inj_reset_counters(unsigned int sel) {
-  inj_write_reg(CSR_OFFSET_CNT_INT,    0x00000000, sel);
-  inj_write_reg(CSR_OFFSET_CNT_ACCESS, 0x00000000, sel);
+  inj_write_reg(APB_OFFSET_CNT_INT,    0x00000000, sel);
+  inj_write_reg(APB_OFFSET_CNT_ACCESS, 0x00000000, sel);
 }
 
 /*
  *  Function    : inj_read_counter
  *  Description : Reset internal counters on a SafeTI module.
  *  Parameters  :
- *    SEL         : Select SafeTI module allocated in the memory space.
+ *    SEL         : Select SafeTI module allocated in the APB memory space.
  *                  The base addresses are defined at injector.h.
  *    SEL_COUNTER : Select counter register to read from.
  *                  Labels available at injector.h.
@@ -160,13 +159,13 @@ void inj_reset_counters(unsigned int sel) {
 unsigned int inj_read_counter(unsigned int sel, unsigned int SEL_COUNTER) {
   switch(SEL_COUNTER) {
     case INJ_CNT_INT:
-      return inj_read_reg(CSR_OFFSET_CNT_INT, sel);
+      return inj_read_reg(APB_OFFSET_CNT_INT, sel);
       break;
     case INJ_CNT_ACCESS:
-      return inj_read_reg(CSR_OFFSET_CNT_ACCESS, sel);
+      return inj_read_reg(APB_OFFSET_CNT_ACCESS, sel);
       break;
     default:;
-      printf("\n\nERROR SW SafeTI: Read from counter not found.\n");
+      printf(L"ERROR SW SafeTI: Read from counter not found.\n");
   }
   return 0;
 }
@@ -175,7 +174,7 @@ unsigned int inj_read_counter(unsigned int sel, unsigned int SEL_COUNTER) {
  *  Function    : inj_check_run
  *  Description : Check if the SafeTI module is in execution.
  *  Parameters  :
- *    SEL         : Select SafeTI module allocated in the memory space.
+ *    SEL         : Select SafeTI module allocated in the APB memory space.
  *                  The base addresses are defined at injector.h.
  *  Return      :
  *    - 1         : The SafeTI module is executing descriptors.
@@ -183,7 +182,7 @@ unsigned int inj_read_counter(unsigned int sel, unsigned int SEL_COUNTER) {
  */
 // Check if the injector is running. Returns 1 if is running.
 unsigned int inj_check_run(unsigned int sel) {
-  unsigned int running = (inj_read_reg(CSR_OFFSET_CONFIG, sel) & 0x00000001);
+  unsigned int running = (inj_read_reg(APB_OFFSET_CONFIG, sel) & 0x00000001);
   return running;
 }
 
@@ -191,20 +190,20 @@ unsigned int inj_check_run(unsigned int sel) {
  *  Function    : inj_write_data
  *  Description : Set write data.
  *  Parameters  :
- *    SEL         : Select SafeTI module allocated in the memory space.
+ *    SEL         : Select SafeTI module allocated in the APB memory space.
  *                  The base addresses are defined at injector.h.
  *    WR_DATA     : Write data.
  *  Return      : None
  */
 void inj_write_data(unsigned int sel, unsigned int WR_DATA) {
   //Configuration register (0x00) (Reset bit)
-  inj_write_reg(CSR_WRITE_DATA, WR_DATA, sel);
+  inj_write_reg(APB_WRITE_DATA, WR_DATA, sel);
 }
 
 
 /* Private Functions */
 
-// Get SafeTI "sel" base address in the memory space
+// Get SafeTI "sel" base address in the APB memory space
 unsigned int inj_get_base_addr(unsigned int sel) {
   switch(sel) {
     case  0: return SAFETI_0_BASE_ADDR;
@@ -223,41 +222,42 @@ unsigned int inj_get_base_addr(unsigned int sel) {
     case 13: return SAFETI_D_BASE_ADDR;
     case 14: return SAFETI_E_BASE_ADDR;
     case 15: return SAFETI_F_BASE_ADDR;
-    default: printf("\n\nERROR SW SafeTI: Injector address not found.\n");
+    default: printf(L"ERROR SW SafeTI: Injector APB address not found.\n");
   }
+  return SAFETI_0_BASE_ADDR;
   return 0;
 }
 
-// Write Injector CSR Register
+// Write Injector APB Register
 void inj_write_reg(unsigned int entry, unsigned int value, unsigned int sel) {
-  // Get Injector "sel" base address
+  // Get Injector "sel" base APB address
   unsigned int base_address = inj_get_base_addr(sel);
   if(base_address != 0) {
   // Write data to that address
-    if(entry < SAFETI_MEM_SPACE) {
-      volatile uint32_t *p = (volatile uint32_t *) (uintptr_t) (base_address + entry);
+    if(entry < APB_MEM_SPACE) {
+      volatile int *p = (volatile int *) (base_address + entry);
       *p = value;
     } else
-      printf("\n\nERROR SW SafeTI: Software tried to write outside the injector's allocated memory space SAFETI_MEM_SPACE.\n");
+      printf(L"ERROR SW SafeTI: Software tried to write outside the injector's allocated memory space APB_MEM_SPACE.\n");
   } else
-    printf("\n\nERROR SW SafeTI: SafeTI cannot be allocated at base address 0x00000000\n");
+    printf(L"ERROR SW SafeTI: SafeTI cannot be allocated at base address 0x00000000\n");
 }
 
-// Read Injector CSR Register
+// Read Injector APB Register
 unsigned int inj_read_reg (unsigned int entry, unsigned int sel) {
-  uint32_t value;
-  // Get Injector "sel" base address
+  int value;
+  // Get Injector "sel" base APB address
   unsigned int base_address = inj_get_base_addr(sel);
   if(base_address != 0) {
   // Read data to that address
-    if(entry < SAFETI_MEM_SPACE) {
-      volatile uint32_t *p = (volatile uint32_t *) (uintptr_t) (base_address + entry);
+    if(entry < APB_MEM_SPACE) {
+      volatile int *p = (volatile int *) (base_address + entry);
       value = *p;
     } else {
-      printf("\n\nERROR SW SafeTI: Software tried to read outside the injector's allocated memory space SAFETI_MEM_SPACE.\n");
+      printf(L"ERROR SW SafeTI: Software tried to read outside the injector's allocated memory space APB_MEM_SPACE.\n");
       value = 0;
   } } else
-    printf("\n\nERROR SW SafeTI: SafeTI cannot be allocated at base address 0x00000000\n");
+    printf(L"ERROR SW SafeTI: SafeTI cannot be allocated at base address 0x00000000\n");
   return (unsigned int) value;
 }
 
@@ -274,7 +274,7 @@ void inj_run(inj_config *config, unsigned int sel) {
   inj_reg = inj_reg | ((config -> irq_err_net_en     % 2) << 6);
   inj_reg = inj_reg | ((config -> freeze_irq_en      % 2) << 7);
   // Control register
-  inj_write_reg(CSR_OFFSET_CONFIG, inj_reg, sel);
+  inj_write_reg(APB_OFFSET_CONFIG, inj_reg, sel);
 }
 
 
@@ -289,8 +289,8 @@ void setup_descriptor_control(desc_ctrl* descriptor, unsigned int sel) {
   desc_word = desc_word | ((descriptor  -> count        %     64) <<  7); // Repetition counter
   desc_word = desc_word | ((descriptor  -> size         % 524288) << 13); // Transfer size
 
-  // Write descriptor word to SafeTI serial
-  inj_write_reg(CSR_OFFSET_DESC_W_INPUT, desc_word, sel);
+  // Write descriptor word to SafeTI APB serial
+  inj_write_reg(APB_OFFSET_DESC_W_INPUT, desc_word, sel);
 }
 
 
@@ -364,7 +364,7 @@ void inj_program( unsigned int SEL, unsigned int DESC_TYPE, unsigned int INJ_QUE
           if(ATTACK_ADDR < 0xFFF80000)  // avoid ATTACK_ADDRESS 32-bit overflow
             ATTACK_ADDR = ATTACK_ADDR + 524288;
           else
-            printf("ATTACK_ADDR 32-bit overflow prevented on injector programming.\n");
+            printf(L"ATTACK_ADDR 32-bit overflow prevented on injector programming.\n");
         } // No "break" required since the following code must be executed
       case INJ_OP_READ_FIX:
       case INJ_OP_WRITE_FIX:
@@ -376,7 +376,7 @@ void inj_program( unsigned int SEL, unsigned int DESC_TYPE, unsigned int INJ_QUE
         dword.ctrl       = ctrl_word;
         dword.act_addr   = ATTACK_ADDR;
         setup_descriptor_control(&(dword.ctrl), SEL);         // Setup the control word
-        inj_write_reg(CSR_OFFSET_DESC_W_INPUT, dword.act_addr, SEL); // Setup the action address
+        inj_write_reg(APB_OFFSET_DESC_W_INPUT, dword.act_addr, SEL); // Setup the action address
         INJ_PROG_N_WORDS = INJ_PROG_N_WORDS + 2;
         // Add to the address the access size left in case there's sequential repetitions
         if(i == N_TRANS_DESC - 1)
@@ -384,7 +384,7 @@ void inj_program( unsigned int SEL, unsigned int DESC_TYPE, unsigned int INJ_QUE
         break;
 
       default:
-        printf("ERROR: Unsupported descriptor type on injection program.");
+        printf(L"ERROR: Unsupported descriptor type on injection program.");
         break;
     } } // DESC_TYPE descriptors inserted
 
@@ -427,9 +427,10 @@ void inj_program( unsigned int SEL, unsigned int DESC_TYPE, unsigned int INJ_QUE
   } // Access & delay descriptor loop
 
   // Debug line to print the memory usage and number of descriptors programmed.
-  //printf("The injection program uses %4d 32-bit words; %4d of %s and %4d of DELAY.\n", INJ_PROG_N_WORDS, N_TRANS_DESC, DESC_TYPE, N_DELAY_DESC);
+  //printf(L"The injection program uses %4d 32-bit words; %4d of %s and %4d of DELAY.\n", INJ_PROG_N_WORDS, N_TRANS_DESC, DESC_TYPE, N_DELAY_DESC);
 
   // Launch the injector with the configuration
   // (ENABLE, QUEUE_EN, HOLD, INT_PROG_COMPL, INT_ERROR, INT_NET_ERROR, FREEZE_INT)
   program_configuration(SEL, 1, 0, INJ_QUEUE, 0, 0, 0, 0);
 }
+

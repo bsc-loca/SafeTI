@@ -1,6 +1,5 @@
 /*  INJECTOR DEFINITIONS  */
-#include <stdio.h>
-#include <stdint.h>
+#include "printf.h"
 
   ////////////////////////
  // SafeTI HW Pointers //
@@ -8,42 +7,41 @@
 
 // Base addressess for SafeTI modules and label. The address must match
 // with where a SafeTI module is allocated in the HW design.
-#define SAFETI_0_BASE_ADDR 0xfc085000 // SafeTI  0 base address
+#define SAFETI_0_BASE_ADDR 0x15000000 // SafeTI  0 base APB address
 #define SAFETI_AXI_0 0                // SafeTI  0 label
-#define SAFETI_1_BASE_ADDR 0xfc095000 // SafeTI  1 base address
-#define SAFETI_AHB_0 1                // SafeTI  1 label
-#define SAFETI_2_BASE_ADDR 0xfc095100 // SafeTI  2 base address
-#define SAFETI_AHB_1 2                // SafeTI  2 label
-#define SAFETI_3_BASE_ADDR 0xfc095000 // SafeTI  3 base address
+#define SAFETI_1_BASE_ADDR 0x16000000 // SafeTI  1 base APB address
+//#define SAFETI_AHB_0 1                // SafeTI  1 label
+#define SAFETI_2_BASE_ADDR 0x16000000 // SafeTI  2 base APB address
+//#define SAFETI_AHB_1 2                // SafeTI  2 label
+#define SAFETI_3_BASE_ADDR 0x16000000 // SafeTI  3 base APB address
 //#define SAFETI_AHB_0 3                // SafeTI  3 label
-#define SAFETI_4_BASE_ADDR 0xfc095000 // SafeTI  4 base address
+#define SAFETI_4_BASE_ADDR 0x16000000 // SafeTI  4 base APB address
 //#define SAFETI_AHB_0 4                // SafeTI  4 label
-#define SAFETI_5_BASE_ADDR 0xfc095000 // SafeTI  5 base address
+#define SAFETI_5_BASE_ADDR 0x16000000 // SafeTI  5 base APB address
 //#define SAFETI_AHB_0 5                // SafeTI  5 label
-#define SAFETI_6_BASE_ADDR 0xfc095000 // SafeTI  6 base address
+#define SAFETI_6_BASE_ADDR 0x16000000 // SafeTI  6 base APB address
 //#define SAFETI_AHB_0 6                // SafeTI  6 label
-#define SAFETI_7_BASE_ADDR 0xfc095000 // SafeTI  7 base address
+#define SAFETI_7_BASE_ADDR 0x16000000 // SafeTI  7 base APB address
 //#define SAFETI_AHB_0 7                // SafeTI  7 label
-#define SAFETI_8_BASE_ADDR 0xfc095000 // SafeTI  8 base address
+#define SAFETI_8_BASE_ADDR 0x16000000 // SafeTI  8 base APB address
 //#define SAFETI_AHB_0 8                // SafeTI  8 label
-#define SAFETI_9_BASE_ADDR 0xfc095000 // SafeTI  9 base address
+#define SAFETI_9_BASE_ADDR 0x16000000 // SafeTI  9 base APB address
 //#define SAFETI_AHB_0 9                // SafeTI  9 label
-#define SAFETI_A_BASE_ADDR 0xfc095000 // SafeTI 10 base address
+#define SAFETI_A_BASE_ADDR 0x16000000 // SafeTI 10 base APB address
 //#define SAFETI_AHB_0 10               // SafeTI 10 label
-#define SAFETI_B_BASE_ADDR 0xfc095000 // SafeTI 11 base address
+#define SAFETI_B_BASE_ADDR 0x16000000 // SafeTI 11 base APB address
 //#define SAFETI_AHB_0 11               // SafeTI 11 label
-#define SAFETI_C_BASE_ADDR 0xfc095000 // SafeTI 12 base address
+#define SAFETI_C_BASE_ADDR 0x16000000 // SafeTI 12 base APB address
 //#define SAFETI_AHB_0 12               // SafeTI 12 label
-#define SAFETI_D_BASE_ADDR 0xfc095000 // SafeTI 13 base address
+#define SAFETI_D_BASE_ADDR 0x16000000 // SafeTI 13 base APB address
 //#define SAFETI_AHB_0 13               // SafeTI 13 label
-#define SAFETI_E_BASE_ADDR 0xfc095000 // SafeTI 14 base address
+#define SAFETI_E_BASE_ADDR 0x16000000 // SafeTI 14 base APB address
 //#define SAFETI_AHB_0 14               // SafeTI 14 label
-#define SAFETI_F_BASE_ADDR 0xfc095000 // SafeTI 15 base address
+#define SAFETI_F_BASE_ADDR 0x16000000 // SafeTI 15 base APB address
 //#define SAFETI_AHB_0 15               // SafeTI 15 label
 
 // Number bytes allocated for a SafeTI module
-#define SAFETI_MEM_SPACE     0x100
-
+#define APB_MEM_SPACE     0x100
 
   ///////////////////
  // SafeTI Labels //
@@ -67,14 +65,14 @@
  // SafeTI Definitions //
 ////////////////////////
 
-// CSR register offsets
-#define CSR_OFFSET_CONFIG       0x00  // R/W
-#define CSR_OFFSET_DEBUG_PC     0x60  // R
-#define CSR_OFFSET_CNT_INT      0x80  // R/W
-#define CSR_OFFSET_CNT_ACCESS   0x84  // R/W
-#define CSR_WRITE_DATA          0xF0  // R/W
-#define CSR_OFFSET_NET_PROFILE  0xF8  //   W
-#define CSR_OFFSET_DESC_W_INPUT 0xFC  //   W
+// APB register offsets
+#define APB_OFFSET_CONFIG       0x00  // R/W
+#define APB_OFFSET_DEBUG_PC     0x60  // R
+#define APB_OFFSET_CNT_INT      0x80  // R/W
+#define APB_OFFSET_CNT_ACCESS   0x84  // R/W
+#define APB_WRITE_DATA          0xF0  // R/W
+#define APB_OFFSET_NET_PROFILE  0xF8  //   W
+#define APB_OFFSET_DESC_W_INPUT 0xFC  //   W
 
 // Stringification for the Macros
 #define STR1(x) #x
@@ -172,13 +170,13 @@ void inj_write_data( unsigned int sel, unsigned int WR_DATA );
 
 /*** Private Function Declarations ***/
 
-// Get SafeTI "sel" base address in the memory space
+// Get SafeTI "sel" base address in the APB memory space
 unsigned int inj_get_base_addr(unsigned int sel);
 
-// Write CSR Injector register
+// Write APB Injector register
 void inj_write_reg (unsigned int entry, unsigned int value, unsigned int sel);
 
-// Read CSR Injector register
+// Read APB Injector register
 unsigned int inj_read_reg (unsigned int entry, unsigned int sel);
 
 // Start Injector given its configuration
@@ -187,7 +185,8 @@ void inj_run ( inj_config *config, unsigned int sel );
 // Set up descriptor control word (common)
 void setup_descriptor_control(desc_ctrl* descriptor, unsigned int sel);
 
-// Template programs for the injector SEL (write on SafeTI CSR serial)
+// Template programs for the injector SEL (write on SafeTI APB serial)
 void inj_program( unsigned int SEL, unsigned int DESC_TYPE, unsigned int INJ_QUEUE, unsigned int SIZE_RD_WR, unsigned int ATTACK_ADDR, unsigned int SIZE_DELAY, unsigned int DESC_COUNT );
 
 void inj_program_seq( unsigned int SEL, unsigned int DESC_TYPE, unsigned int INJ_QUEUE, unsigned int SIZE_RD_WR, unsigned int ATTACK_ADDR, unsigned int SIZE_DELAY, unsigned int DESC_COUNT, unsigned int SEQ_REP );
+
